@@ -1,11 +1,6 @@
 import os
 
-# -----------------------------------------------------------------------------
-# Runtime safety settings - must be set before TensorFlow / Torch imports
-# -----------------------------------------------------------------------------
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
-# Uncomment only if you want more deterministic CPU results from TensorFlow.
-# os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
 import json
 from pathlib import Path
@@ -18,12 +13,11 @@ import plotly.graph_objects as go
 import streamlit as st
 from sklearn.linear_model import Ridge
 
-# Patch for Streamlit + PyTorch watcher issue. This avoids the common
-# torch.classes.__path__ warning/disconnect on some Windows Streamlit setups.
-try:
-    import torch  # noqa: F401
 
-    torch.classes.__path__ = []  # type: ignore[attr-defined]
+try:
+    import torch 
+
+    torch.classes.__path__ = []  
 except Exception:
     pass
 
