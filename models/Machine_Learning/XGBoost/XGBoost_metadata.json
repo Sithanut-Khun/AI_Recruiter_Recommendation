@@ -1,0 +1,16 @@
+{
+    "display_name": "XGBoost",
+    "safe_name": "XGBoost",
+    "group": "Machine_Learning",
+    "prediction_file": "XGBoost_pipeline.pkl",
+    "model_file": "XGBoost_model.pkl",
+    "preprocessor_file": "XGBoost_preprocessor.pkl",
+    "shap_background_file": "XGBoost_shap_background.pkl",
+    "lime_background_file": "XGBoost_lime_background.pkl",
+    "feature_names_file": "XGBoost_feature_names.pkl",
+    "background_shape": [
+        100,
+        44
+    ],
+    "n_classes": 21
+}

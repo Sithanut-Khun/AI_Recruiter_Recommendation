@@ -1,0 +1,55 @@
+{
+    "Business_Unit_Anon": [
+        "BusinessUnit 1",
+        "BusinessUnit 2",
+        "BusinessUnit 3",
+        "BusinessUnit 4",
+        "BusinessUnit 5",
+        "BusinessUnit 6",
+        "BusinessUnit 7",
+        "BusinessUnit 8",
+        "BusinessUnit 9"
+    ],
+    "JobType_Anon": [
+        "JobType 1",
+        "JobType 2",
+        "JobType 3",
+        "JobType 4",
+        "JobType 5",
+        "JobType 6",
+        "JobType 7",
+        "JobType 8"
+    ],
+    "JobLevel_Anon": [
+        "JobLevel 1",
+        "JobLevel 2",
+        "JobLevel 3",
+        "JobLevel 4",
+        "JobLevel 5"
+    ],
+    "JobPriority": [
+        "Critical",
+        "High",
+        "Hold",
+        "Low",
+        "Medium"
+    ],
+    "job_group": [
+        "Banking & Finance",
+        "Customer Service",
+        "Engineering & Technical",
+        "HR & Talent",
+        "IT & Technology",
+        "Management & Leadership",
+        "Marketing & Creative",
+        "Operations & Logistics",
+        "Retail & Store",
+        "Sales & Business Development"
+    ],
+    "ReasonToRecruit_Anon": [
+        "Reason 1",
+        "Reason 2",
+        "Reason 3",
+        "Reason 4"
+    ]
+}

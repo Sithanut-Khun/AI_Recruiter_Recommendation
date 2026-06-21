@@ -1,0 +1,15 @@
+{
+    "display_name": "TabNet_Optuna",
+    "safe_name": "TabNet_Optuna",
+    "group": "Neural_Network",
+    "model_file": "TabNet_Optuna_model.zip",
+    "preprocessor_file": "TabNet_Optuna_preprocessor.pkl",
+    "shap_background_file": "TabNet_Optuna_shap_background.pkl",
+    "lime_background_file": "TabNet_Optuna_lime_background.pkl",
+    "feature_names_file": "TabNet_Optuna_feature_names.pkl",
+    "background_shape": [
+        100,
+        44
+    ],
+    "n_classes": 21
+}

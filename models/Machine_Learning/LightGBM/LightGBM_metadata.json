@@ -1,0 +1,16 @@
+{
+    "display_name": "LightGBM",
+    "safe_name": "LightGBM",
+    "group": "Machine_Learning",
+    "prediction_file": "LightGBM_pipeline.pkl",
+    "model_file": "LightGBM_model.pkl",
+    "preprocessor_file": "LightGBM_preprocessor.pkl",
+    "shap_background_file": "LightGBM_shap_background.pkl",
+    "lime_background_file": "LightGBM_lime_background.pkl",
+    "feature_names_file": "LightGBM_feature_names.pkl",
+    "background_shape": [
+        100,
+        44
+    ],
+    "n_classes": 21
+}

@@ -1,0 +1,12 @@
+{
+    "n_d_n_a": 16,
+    "n_steps": 7,
+    "gamma": 1.3,
+    "lambda_sparse": 1.7979391348208226e-06,
+    "lr": 0.0031719352205553174,
+    "batch_size": 64,
+    "virtual_batch_size": 64,
+    "mask_type": "entmax",
+    "patience": 20,
+    "max_epochs": 150
+}

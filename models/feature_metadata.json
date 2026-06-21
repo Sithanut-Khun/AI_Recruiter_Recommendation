@@ -1,0 +1,41 @@
+{
+    "target_col": "Recruiter_Anon",
+    "categorical_cols": [
+        "Business_Unit_Anon",
+        "JobType_Anon",
+        "JobLevel_Anon",
+        "JobPriority",
+        "job_group",
+        "ReasonToRecruit_Anon"
+    ],
+    "numerical_cols": [
+        "NumberOfOpening",
+        "HireDuration",
+        "TimeToFill"
+    ],
+    "n_classes": 21,
+    "class_names": [
+        "Recruiter 1",
+        "Recruiter 10",
+        "Recruiter 11",
+        "Recruiter 12",
+        "Recruiter 13",
+        "Recruiter 14",
+        "Recruiter 15",
+        "Recruiter 16",
+        "Recruiter 17",
+        "Recruiter 18",
+        "Recruiter 19",
+        "Recruiter 2",
+        "Recruiter 20",
+        "Recruiter 21",
+        "Recruiter 3",
+        "Recruiter 4",
+        "Recruiter 5",
+        "Recruiter 6",
+        "Recruiter 7",
+        "Recruiter 8",
+        "Recruiter 9"
+    ],
+    "export_note": "Safe deployment export: use background arrays, not saved SHAP/LIME explainer objects."
+}
