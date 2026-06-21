@@ -855,6 +855,124 @@ def build_contribution_df(
     return df.sort_values("Contribution", ascending=True)
 
 
+def clean_transformed_feature_name(name: str) -> str:
+    """Remove transformer prefixes such as cat__ / num__ for easier matching."""
+    name = str(name)
+    if "__" in name:
+        name = name.split("__", 1)[1]
+    return name
+
+
+def readable_input_label(col_name: str) -> str:
+    """Make original input column names easier to read in the LIME display."""
+    label = col_name.replace("_Anon", "").replace("_", " ")
+    replacements = {
+        "JobType": "Job Type",
+        "JobLevel": "Job Level",
+        "JobPriority": "Job Priority",
+        "ReasonToRecruit": "Reason To Recruit",
+    }
+    return replacements.get(label, label)
+
+
+def get_selected_category_feature_indices(
+    feature_names: List[str],
+    col_name: str,
+    selected_value: Any,
+) -> List[int]:
+    """Return encoded one-hot columns that represent the selected category only.
+
+    This prevents LIME from displaying inactive categories such as BusinessUnit 2
+    when the current input is BusinessUnit 1.
+    """
+    selected_text = str(selected_value).strip()
+    indices: List[int] = []
+
+    for idx, feature_name in enumerate(feature_names):
+        clean_name = clean_transformed_feature_name(feature_name).strip()
+
+        # Most sklearn OneHotEncoder names look like:
+        # Business_Unit_Anon_BusinessUnit 1
+        expected_prefix = f"{col_name}_"
+        if clean_name.startswith(expected_prefix):
+            category_part = clean_name[len(expected_prefix) :].strip()
+            if category_part == selected_text:
+                indices.append(idx)
+                continue
+
+        # Fallback for slightly different naming formats.
+        if col_name in clean_name and selected_text in clean_name:
+            indices.append(idx)
+
+    return indices
+
+
+def get_numeric_feature_indices(feature_names: List[str], col_name: str) -> List[int]:
+    """Return transformed feature indices for one numeric input column."""
+    indices: List[int] = []
+    for idx, feature_name in enumerate(feature_names):
+        clean_name = clean_transformed_feature_name(feature_name).strip()
+        if clean_name == col_name:
+            indices.append(idx)
+    return indices
+
+
+def build_lime_input_only_contribution_df(
+    contributions: np.ndarray,
+    feature_names: List[str],
+    raw_df: pd.DataFrame,
+    top_n: int = 10,
+) -> pd.DataFrame:
+    """Build a LIME display table using only the current raw input fields.
+
+    LIME is local, but the model uses one-hot encoded features internally.
+    This function maps encoded contributions back to the selected input values
+    and hides inactive dummy categories.
+    """
+    row = raw_df.iloc[0].to_dict()
+    records: List[Dict[str, Any]] = []
+
+    for col_name, value in row.items():
+        if pd.isna(value):
+            continue
+
+        if isinstance(value, str):
+            indices = get_selected_category_feature_indices(
+                feature_names=feature_names,
+                col_name=col_name,
+                selected_value=value,
+            )
+        else:
+            indices = get_numeric_feature_indices(
+                feature_names=feature_names,
+                col_name=col_name,
+            )
+
+        contribution = float(np.sum(contributions[indices])) if indices else 0.0
+
+        records.append(
+            {
+                "Feature": f"{readable_input_label(col_name)} = {value}",
+                "Input Field": readable_input_label(col_name),
+                "Input Value": value,
+                "Contribution": contribution,
+                "Direction": (
+                    "Supports selected recruiter"
+                    if contribution >= 0
+                    else "Reduces selected recruiter"
+                ),
+                "AbsContribution": abs(contribution),
+            }
+        )
+
+    if not records:
+        return build_contribution_df(contributions, feature_names, top_n=top_n)
+
+    df = pd.DataFrame(records)
+    df = df.sort_values("AbsContribution", ascending=False).head(top_n)
+    return df.sort_values("Contribution", ascending=True)
+
+
 def plot_contribution_chart(df: pd.DataFrame, title: str, subtitle: str) -> go.Figure:
     colors = [C_POS if v >= 0 else C_NEG for v in df["Contribution"]]
     fig = go.Figure()
@@ -932,11 +1050,16 @@ def explain_prediction(
             class_idx=class_idx,
             n_samples=250,
         )
-        df = build_contribution_df(contributions, feature_names, top_n=top_n)
+        df = build_lime_input_only_contribution_df(
+            contributions=contributions,
+            feature_names=feature_names,
+            raw_df=raw_df,
+            top_n=top_n,
+        )
         fig = plot_contribution_chart(
             df,
-            "LIME-style local explanation",
-            "Weighted local surrogate using saved background data",
+            "Local explanation for this prediction",
+            "Only the selected input values are shown; background data is used internally",
         )
         return df, fig
 
@@ -971,15 +1094,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-with st.expander("Model Loading Status", expanded=False):
-    for item in shared_status + model_status:
-        st.write(item)
-    for name, artifact in models.items():
-        warnings = artifact.get("warnings", [])
-        if warnings:
-            st.write(f"**{name} explanation warnings:**")
-            for warning in warnings:
-                st.write(f"- ⚠️ {warning}")
+# with st.expander("Model Loading Status", expanded=False):
+#     for item in shared_status + model_status:
+#         st.write(item)
+#     for name, artifact in models.items():
+#         warnings = artifact.get("warnings", [])
+#         if warnings:
+#             st.write(f"**{name} explanation warnings:**")
+#             for warning in warnings:
+#                 st.write(f"- ⚠️ {warning}")
 
 if label_encoder is None:
     st.error("label_encoder_target.pkl could not be loaded. The app cannot map model outputs to recruiter names.")
@@ -1132,7 +1255,7 @@ with col_results:
                 )
 
             st.markdown(
-                '<div class="sec-label" style="margin-top:1.5rem">Probability Distribution — All Recruiters</div>',
+                '<div class="sec-label" style="margin-top:1.5rem">Recommendation Confidence Score — All Recruiters</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1224,6 +1347,7 @@ with col_results:
             st.markdown('<div class="sec-label">Local Case Explanation — LIME-style</div>', unsafe_allow_html=True)
             st.caption(
                 f"Selected prediction: **{selected_recruiter}** using **{model_choice}**. "
+                "This LIME-style explanation shows only the current input values that support or reduce the selected recommendation."
             )
             if st.button("Generate LIME Explanation", key="btn_generate_lime"):
                 with st.spinner("Generating LIME-style explanation…"):
